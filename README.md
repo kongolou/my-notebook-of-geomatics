@@ -1,7 +1,7 @@
 # Principles of Algorithms in Surveying and Mapping
 
 这里是《测绘算法原理》一书的初稿。  
-最后一次编辑日期：2024-01-01
+最后一次编辑日期：2023-10-10
 
 ## 目录
 
@@ -56,6 +56,5 @@
 
 - 附录 A [测绘通用计算函数库](./Part%20X%20附件/XA%20General%20Calculations%20in%20Surveying%20and%20Mapping/)
 - 附录 B [矩阵类](./Part%20X%20附件/XB%20Matrix/)
-- 附录 C [解大地四边形](./Part%20X%20附件/XC%20Geodetic%20Quadrangle/)
-- 附录 D [“今晚吃啥”应用程序](./Part%20X%20附件/XD%20Dinner/)
-- 附录 E [“闪闪红星”程序绘图](./Part%20X%20附件/XE%20Star/)
+- 附录 C [“今晚吃啥”应用程序](./Part%20X%20附件/XD%20Dinner/)
+- 附录 D [“闪闪红星”程序绘图](./Part%20X%20附件/XE%20Star/)
