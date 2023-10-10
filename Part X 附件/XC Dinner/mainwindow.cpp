@@ -40,6 +40,7 @@ void MainWindow::read_menu() {
   if (!menu.open(QIODevice::ReadOnly | QIODevice::Text)) {
     return;
   }
+  MainWindow::dishes.clear();
   QTextStream in(&menu);
   while (!in.atEnd()) {
     QString line = in.readLine();
