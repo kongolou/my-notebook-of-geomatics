@@ -27,3 +27,55 @@ $$
 检核条件为 $K_Q \equiv K_N + T - q$ 。
 
 在圆曲线上放样里程桩常采用极坐标法。例如，每隔一段距离 $S$ 放样一点，则每次放样结束后的转向角为 $\alpha=\dfrac{S}{R}$ 。
+
+# 回旋线
+
+曲率随弧长线性变化的曲线。
+$$
+K \propto L
+$$
+因为 $K=\dfrac{1}{R}$ ，不妨设 $R \cdot L=A^2$ 。
+则有
+$$
+\left\lbrace
+\begin{aligned}
+ dx &= dL\cos{d\beta} \\
+ dy &= dL\sin{d\beta}
+\end{aligned}
+\right.
+$$
+其中
+$$
+d\beta=\frac{dL}{R}=\frac{L}{A^2}dL
+$$
+不定积分得
+$$
+\beta=\int{d\beta}=\int{\frac{L}{A^2}dL}=\frac{L^2}{2A^2}+C
+$$
+起点处曲率为零，由此确定
+$$
+\beta=\frac{L^2}{2A^2}
+$$
+
+沿缓曲线积分
+$$
+\left\lbrace
+\begin{aligned}
+ x(L) &= \int_0^{L_S}\cos{\frac{L^2}{2A^2}}dL \\
+ y(L) &= \int_0^{L_S}\sin{\frac{L^2}{2A^2}}dL
+\end{aligned}
+\right.
+$$
+
+![](Fig7.3.png)
+
+## 回旋线数值计算公式
+
+$$
+\left\lbrace
+\begin{aligned}
+ x(L) &= L-\frac{L^3}{40R^2}+\frac{L^5}{3456R^4}-\frac{L^7}{599040R^6} \\
+ y(L) &= \frac{L^2}{6R}-\frac{L^4}{336R^3}+\frac{L^6}{42240R^5}-\frac{L^8}{9676800R^7}
+\end{aligned}
+\right.
+$$

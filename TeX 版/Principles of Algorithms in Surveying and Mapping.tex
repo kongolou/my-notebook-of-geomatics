@@ -1,0 +1,505 @@
+\documentclass[b5paper,10pt]{ctexbook}
+% \usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}     % 公式支持
+\usepackage{graphicx}    % 图像支持
+\usepackage{appendix}    % 附录支持
+\usepackage{xcolor}      % 颜色支持
+\usepackage{listings}    % 代码支持
+\lstset{
+  language         = C++,                   % 默认语言
+  basicstyle       = \scriptsize\sffamily,  % 基本样式
+  keywordstyle     = \color{purple},        % 关键字样式
+  commentstyle     = \color{gray},          % 注释样式
+  tabsize          = 2,                     % 默认缩进
+  showstringspaces = false,                 % 不显示空格标记
+  frame            = shadowbox,             % 代码框样式
+  numbers          = left,                  % 行号位置
+  numberstyle      = \tiny,                 % 行号样式
+  captionpos       = t,                     % 标题位置
+}
+\newcommand{\rem}{\textrm{rem}}                               % 取余运算符
+\newcommand{\brem}{\hspace{0.3em}\textrm{rem}\hspace{0.3em}}  % 取余二元运算
+\newcommand{\degree}{^\circ}                                  % 度
+\newcommand{\minute}{'}                                       % 分
+\newcommand{\second}{''}                                      % 秒
+\title{测绘算法原理}
+\author{圣国良}
+\begin{document}
+\maketitle
+\clearpage
+\pagenumbering{Roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+% ############################
+% #          Part I          #
+% ############################
+\part{熟能生巧}
+% +--------------------------+
+% |        Chapter 1         |
+% +--------------------------+
+\chapter{测绘通用计算}
+% ****************************
+% *       Section 1.1        *
+% ****************************
+\section{坐标方位角的计算}
+在外业观测中，我们常用极坐标法测量坐标方位角；在内业计算时，我们要用直角坐标反算坐标方位角。\par
+下面讨论这两种情形下坐标方位角的计算问题。\d{a}
+\subsection{极坐标情形}
+极坐标情形下，未知边的坐标方位角 $\alpha_k$ 是通过已知边的坐标方位角 $\alpha_{k-1}$ 和转角 $\beta_k$ 计算得到的。具体有如下公式。
+\[
+\alpha_{k}=(\alpha_{k-1}\pm\beta_{k}-180\degree) \bmod 360\degree
+\]
+\par
+以路线前进方向为参考方向，当转角 $\beta$ 为左角时，其前面的符号取正；当转角 $\beta$ 为右角时，其前面的符号取负。即“左加右减”原则。大多数时候，我们所测的转角都是左角。
+\subsubsection{取模运算}
+注意到公式中存在一个特殊的运算符 $\bmod$ ，其定义如下。
+\[
+a \bmod b = a - b \times \left\lfloor \frac{a}{b} \right\rfloor
+\]
+\par
+上式的运算称为取模运算。取模预算可以将运算结果封闭在特定的区间内。比如，在极坐标情形下计算坐标方位角的公式中，它可以将运算所得的角度封闭在 $[\ 0\degree,\ 360\degree)$ 的区间内，或者说，映射到 $[\ 0\degree,\ 360\degree)$ 的集合中。\par
+取模运算定义中的取整方式为向下取整，这一点与取余运算有所不同——取余运算定义中的取整方式为向零取整。\par
+取余运算符 $\rem$ 的定义如下。
+\[
+a \brem b = a - b \times \left[ \frac{a}{b} \right]
+\]
+\par
+当 $\dfrac{a}{b}$ 的结果非负时，这两种运算等价；否则，两者将产生各自的结果。例如，在 $a=-60\degree,\ b=360\degree$ 时， $a \bmod b = 300\degree$ 而 $a \brem b = -60\degree$。
+我们当然不希望坐标方位角是负数。
+\subsection{直角坐标情形}
+直角坐标情形下坐标方位角的计算又称为坐标反算。\par
+我们知道坐标正算的公式为
+\[
+\left\lbrace
+\begin{aligned}
+	x_{K} &= x_{O} + S_{OK} \cos{\alpha_{OK}} \\
+	y_{K} &= y_{O} + S_{OK} \sin{\alpha_{OK}}
+\end{aligned}
+\right.
+\]
+\par
+那么坐标反算的公式或许是
+\[
+\left\lbrace
+\begin{aligned}
+	\alpha_{OK} &= \arctan{\frac{y_{K}-y_{O}}{x_{K}-x_{O}}} \\
+	S_{OK} &= \sqrt{(x_{K}-x_{O})^{2}+(y_{K}-y_{O})^{2}}
+\end{aligned}
+\right.
+\]
+\par
+但是，我们细心观察会发现，在上述反算坐标方位角的公式中存在着一些问题：
+\begin{enumerate}
+ \item 反三角函数 $\arctan()$ 的值域为 $(-90\degree,\ 90\degree)$ ，但是坐标方位角的定义域为 $[\ 0\degree,\ 360\degree)$ ;
+ \item 当 $x_{K}=x_{O}$ 时，分母为零。
+\end{enumerate}
+\par
+看来反算坐标方位角并没有我们想的那么简单。
+\subsubsection{分类讨论}
+接下来，我们通过分类讨论来求解反算坐标方位角的公式。
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.7\linewidth]{XX Figures/Fig1.1.png}
+ % Fig1.1.png: 0x0 px, 0dpi, nanxnan cm, bb=
+ \caption{坐标方位角反算公式分类讨论}
+ \label{fig:1.1}
+\end{figure}
+\par
+不难发现，坐标方位角的计算只与坐标增量有关。\par
+不妨设
+\[
+\alpha_{OK}=\alpha(\Delta{x_{OK}},\ \Delta{y_{OK}})
+\]
+坐标增量的取值只有正、负和零三种情况。所以反算坐标方位角共有 $C_3^1 \times C_3^1=9$ 种情况。
+\begin{enumerate}
+ \item 当 K 点位于 x 正半轴时， $\alpha_{OK}=\alpha(+,\ 0)=0\degree$ 
+ \item 当 K 点位于第一象限时， $\alpha_{OK}=\alpha(+,\ +)=\angle{1}$ 
+ \item 当 K 点位于 y 正半轴时， $\alpha_{OK}=\alpha(0,\ +)=90\degree$ 
+ \item 当 K 点位于第二象限时， $\alpha_{OK}=\alpha(-,\ +)=\angle{2}$ 
+ \item 当 K 点位于 x 负半轴时， $\alpha_{OK}=\alpha(-,\ 0)=180\degree$ 
+ \item 当 K 点位于第三象限时， $\alpha_{OK}=\alpha(+,\ +)=\angle{3}$ 
+ \item 当 K 点位于 y 负半轴时， $\alpha_{OK}=\alpha(0,\ -)=270\degree$ 
+ \item 当 K 点位于第四象限时， $\alpha_{OK}=\alpha(+,\ -)=\angle{4}$ 
+ \item 当 K 点与 O 点重合时， $\alpha_{OK}=\alpha(0,\ 0)=\textrm{undefined}$ 
+\end{enumerate}
+\par
+实际上最后一种情况几乎不会出现，不过我们依旧补充定义 $\alpha(0,\ 0)=0\degree$ 。
+\par
+在以上讨论中， $\angle{1}$ 、 $\angle{2}$ 、 $\angle{3}$ 、 $\angle{4}$ 的计算如下。
+\[
+\begin{aligned}
+	\angle{1} &= \arctan{\frac{\Delta{y_{OK}}}{\Delta{x_{OK}}}} \\
+	\angle{2} &= \arctan{\frac{\Delta{y_{OK}}}{\Delta{x_{OK}}}} + 180\degree \\
+	\angle{3} &= \arctan{\frac{\Delta{y_{OK}}}{\Delta{x_{OK}}}} + 180\degree \\
+	\angle{4} &= \arctan{\frac{\Delta{y_{OK}}}{\Delta{x_{OK}}}} + 360\degree
+\end{aligned}
+\]
+\par
+引入取模运算，算式将简化为
+\[
+\begin{aligned}
+	\angle{1} = \angle{4} &= \arctan{\frac{\Delta{y_{OK}}}{\Delta{x_{OK}}}} \bmod 360\degree \\
+	\angle{2} = \angle{3} &= \arctan{\frac{\Delta{y_{OK}}}{\Delta{x_{OK}}}} + 180\degree
+\end{aligned}
+\]
+\par
+这启示我们可以换个角度理解这个问题。\par
+原本 $\arctan()$ 函数的值域为 $(-90\degree,\ 90\degree)$ 。一方面，取模运算可以将其封闭在 $[\ 0\degree,\ 90\degree) \cup (270\degree,\ 360\degree)$ 中；另一方面，在加上 $180\degree$ 后，值域变为 $(90\degree,\ 270\degree)$ 。最后考虑边界情况，从而完成全部讨论。\par
+综上所述，直角坐标情形下反算坐标方位角的公式如下。
+\[
+\alpha_{OK}=
+\left\lbrace
+\begin{aligned}
+	\arctan{\frac{\Delta{y_{OK}}}{\Delta{x_{OK}}}} \bmod 360\degree, &\quad \Delta{x_{OK}} > 0 \\
+	\arctan{\frac{\Delta{y_{OK}}}{\Delta{x_{OK}}}} + 180\degree, &\quad \Delta{x_{OK}} < 0 \\
+	90\degree, &\quad \Delta{x_{OK}} = 0 \wedge \Delta{y_{OK}} > 0 \\
+	270\degree, &\quad \Delta{x_{OK}} = 0 \wedge \Delta{y_{OK}} < 0 \\
+	0\degree, &\quad \Delta{x_{OK}} = 0 \wedge \Delta{y_{OK}} = 0
+\end{aligned}
+\right.
+\]
+\subsection{编程实现}
+在大多数编程语言中， \% 是取余运算符。\par
+在 C++ 中，我们通过一个函数来实现真正的取模运算。
+\begin{lstlisting}
+double mod(double a, double b) {
+  return a - b * floor(a / b);
+}
+\end{lstlisting}
+\par
+接下来，让我们完成两种情形下坐标方位角的计算。
+\begin{lstlisting}
+// 极坐标情形下坐标方位角的计算
+double calc_alpha(double alpha, double beta, bool is_left = true) {
+  double res = alpha;
+  if (is_left)
+    res += beta;
+  else
+    res -= beta;
+  res -= PI;
+  return mod(res, 2 * PI);
+}
+// 直角坐标情形下坐标方位角的计算（重载）
+double calc_alpha(double x1, double y1, double x2, double y2) {
+  double dx = x2 - x1;
+  double dy = y2 - y1;
+  double res = 0.0;
+  if (dx > 0.0)
+    res = mod(atan(dy / dx), 2 * PI);
+  else if (dx < 0.0)
+    res = atan(dy / dx) + PI;
+  else if (dy > 0.0)
+    res = M_PI / 2;
+  else if (dy < 0.0)
+    res = 3 * M_PI / 2;
+  else
+    ;
+  return res;
+}
+\end{lstlisting}
+\par
+值得注意的是，在编程时，我们应总是使用弧度进行角度运算，同时要尽力避免浮点数判零。\par
+此时，我们已经完成了测绘通用计算函数库中坐标方位角的部分。对于函数库中的其他部分，读者可以参阅附录 A 进一步了解。
+% ****************************
+% *       Section 1.2        *
+% ****************************
+\section{简易测量平差}
+测量总是有误差的，误差的分配过程又被称为平差运算。简易测量平差指不涉及高等数学运算的平差运算。其研究对象往往是一段水准路线或者导线——对应一维坐标情形和二维坐标情形。\par
+\subsection{一维坐标情形}
+与坐标方位角类似，未知点的高程是通过已知点的高程和两者之间的高差推得的。\par
+对于一段路线 A-1-2-3-B ，其起点 A 与终点 B 的高程已知，测得各段高差。现简述一维坐标情形下简易测量平差的步骤如下。\par
+1. 计算坐标近似值\par
+从 A 点开始，依次计算其余各点的高程。
+\[
+\begin{aligned}
+	(H_1) &= H_A + (h_{A1}) \\
+	(H_2) &= (H_1) + (h_{12}) \\
+	(H_3) &= (H_2) + (h_{23}) \\
+	(H_B) &= (H_3) + (h_{3B})
+\end{aligned}
+\]
+\par
+2. 检核坐标闭合差\par
+计算到 B 点时，其计算坐标将与已知坐标不符，其不符值称为坐标闭合差。
+\[
+\Delta_H=(H_B)-H_B= H_A+\sum_{1}^{n_h}{(h_i)}-H_B
+\]
+\par
+测量规定，坐标闭合差应小于给定的限差，否则需要重新测量。
+\[
+|\Delta_{H}| < \textrm{lim}
+\]
+\par
+\subsection{二维坐标情形}
+% ****************************
+% *       Section 1.3        *
+% ****************************
+\section{导线的类型}
+\subsection{起点边类型}
+\subsection{终点边类型}
+% +--------------------------+
+% |        Chapter 2         |
+% +--------------------------+
+\chapter{经典测量平差}
+% ****************************
+% *       Section 2.1        *
+% ****************************
+\section{矩阵求逆}
+\subsection{矩阵可逆的充分必要条件}
+\subsection{矩阵行列式的求解}
+\subsubsection{递归法求行列式}
+\subsubsection{伪 LU 分解法求行列式}
+\subsection{伴随矩阵法求逆}
+% ****************************
+% *       Section 2.2        *
+% ****************************
+\section{测量平差原理}
+\subsection{函数模型}
+\subsubsection{最小二乘准则}
+\subsubsection{函数模型的解}
+\subsection{随机模型}
+\subsubsection{协方差传播定律}
+\subsubsection{协因数传播定律}
+\subsubsection{权值的计算}
+\subsubsection{单位权方差}
+% ****************************
+% *       Section 2.3        *
+% ****************************
+\section{解大地四边形}
+\subsection{寻找隐式函数关系}
+\subsection{构造显式函数关系}
+% +--------------------------+
+% |        Chapter 3         |
+% +--------------------------+
+\chapter{Qt 编程入门}
+% ****************************
+% *       Section 3.1        *
+% ****************************
+\section{今晚吃啥}
+\subsection{程序设计}
+\subsubsection{信号与槽}
+\subsubsection{自定义槽}
+\subsubsection{访问文件}
+\subsubsection{生成随机数}
+\subsection{软件维护}
+\subsubsection{完善现有功能}
+\subsubsection{新增其他功能}
+% ****************************
+% *       Section 3.2        *
+% ****************************
+\section{闪闪红星}
+\subsection{解五角星}
+\subsubsection{问题归化}
+\subsection{程序绘图}
+\subsubsection{程序流程}
+\subsubsection{坐标正算}
+\subsubsection{绘制与保存}
+\subsection{消除魔数}
+\subsubsection{角和边的数量}
+\subsubsection{图像尺寸}
+% ############################
+% #         Part II          #
+% ############################
+\part{韬光养晦}
+% +--------------------------+
+% |        Chapter 4         |
+% +--------------------------+
+\chapter{大地测量学}
+% ****************************
+% *       Section 4.1        *
+% ****************************
+\section{空间系统}
+\subsection{大地坐标系}
+\subsubsection{大地坐标系基准}
+\subsubsection{大地空间直角坐标系}
+\subsubsection{参考椭球}
+\subsection{辅助坐标系}
+\subsubsection{高斯平面直角坐标系}
+\subsubsection{正常高系统}
+% ****************************
+% *       Section 4.2        *
+% ****************************
+\section{坐标系转换}
+\subsection{布尔莎七参数转换模型}
+\subsubsection{旋转矩阵}
+\subsubsection{解七参数}
+% ****************************
+% *       Section 4.3        *
+% ****************************
+\section{高斯投影}
+\subsection{高斯投影坐标正算}
+\subsubsection{高斯投影坐标正算数值公式}
+\subsection{高斯投影坐标反算}
+\subsubsection{高斯投影坐标反算数值公式}
+% +--------------------------+
+% |        Chapter 5         |
+% +--------------------------+
+\chapter{卫星导航定位}
+% ****************************
+% *       Section 5.1        *
+% ****************************
+\section{时间系统}
+% ****************************
+% *       Section 5.2        *
+% ****************************
+\section{单点定位}
+\subsection{伪码测距模型}
+\subsection{载波相位测距模型}
+% +--------------------------+
+% |        Chapter 6         |
+% +--------------------------+
+\chapter{摄影测量学}
+% ****************************
+% *       Section 6.1        *
+% ****************************
+\section{共线方程}
+% ****************************
+% *       Section 6.2        *
+% ****************************
+\section{光束法平差原理}
+% ############################
+% #         Part III         #
+% ############################
+\part{技不压身}
+% +--------------------------+
+% |        Chapter 7         |
+% +--------------------------+
+\chapter{工程测量学}
+% ****************************
+% *       Section 7.1        *
+% ****************************
+\section{场地平整}
+% ****************************
+% *       Section 7.2        *
+% ****************************
+\section{道路曲线}
+% +--------------------------+
+% |        Chapter 8         |
+% +--------------------------+
+\chapter{变形监测与沉陷工程学}
+% ****************************
+% *       Section 8.1        *
+% ****************************
+\section{地表移动变形}
+\subsection{描述地表移动变形的指标}
+\subsection{圈定边界的角值参数}
+\subsection{其他角值参数}
+% ****************************
+% *       Section 8.2        *
+% ****************************
+\section{开采沉陷预计}
+\subsection{概率积分法}
+\subsubsection{概率积分法预计参数}
+\subsection{半无限开采}
+\subsection{走向主断面}
+\subsection{倾向主断面}
+\subsection{有限开采}
+\subsection{仅走向未充分采动}
+\subsection{仅倾向未充分采动}
+\subsection{走向和倾向均未充分采动}
+% ****************************
+% *       Section 8.3        *
+% ****************************
+\section{保护煤柱设计}
+\subsection{垂直剖面法}
+\subsection{垂线法}
+% +--------------------------+
+% |        Chapter 9         |
+% +--------------------------+
+\chapter{矿山测量学}
+% ****************************
+% *       Section 9.1        *
+% ****************************
+\section{支导线误差计算}
+% ****************************
+% *       Section 9.2        *
+% ****************************
+\section{方向符合导线误差计算}
+% ****************************
+% *       Section 9.3        *
+% ****************************
+\section{矿井联系测量}
+\subsection{高程联系测量}
+\subsection{平面联系测量}
+\subsubsection{一井定向}
+\subsubsection{两井定向}
+% ############################
+% #         Appendix         #
+% ############################
+\appendix
+% +--------------------------+
+% |        Chapter A         |
+% +--------------------------+
+\chapter{测绘通用计算函数库}
+\lstinputlisting[caption={mycalc.h}]{XA General Calculations of Surveying and Mapping/mycalc.h}
+\lstinputlisting[caption={mycalc.cpp}]{XA General Calculations of Surveying and Mapping/mycalc.cpp}
+% +--------------------------+
+% |        Chapter B         |
+% +--------------------------+
+\chapter{矩阵类}
+\lstinputlisting[caption={matrix.h}]{XB Matrix/matrix.h}
+\lstinputlisting[caption={matrix.cpp}]{XB Matrix/matrix.cpp}
+% +--------------------------+
+% |        Chapter C         |
+% +--------------------------+
+\chapter{今晚吃啥应用程序}
+\lstinputlisting[language=,caption={Dinner/CMakeLists.txt}]{XC Dinner/CMakeLists.txt}
+\lstinputlisting[caption={Dinner/mainwindow.h}]{XC Dinner/mainwindow.h}
+\lstinputlisting[caption={Dinner/mainwindow.cpp}]{XC Dinner/mainwindow.cpp}
+\lstinputlisting[caption={Dinner/main.cpp}]{XC Dinner/main.cpp}
+\lstinputlisting[language=,caption={Dinner/menu.txt}]{XC Dinner/menu.txt}
+\lstinputlisting[language=,caption={Dinner/log.txt}]{XC Dinner/log.txt}
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.5\linewidth]{XC Dinner/FigC.1.png}
+ % FigC.1.png: 0x0 px, 0dpi, nanxnan cm, bb=
+ \caption{“今晚吃啥”起始界面}
+ \label{fig:c.1}
+\end{figure}
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.5\linewidth]{XC Dinner/FigC.2.png}
+ % FigC.2.png: 0x0 px, 0dpi, nanxnan cm, bb=
+ \caption{“今晚吃啥”随机选菜}
+ \label{fig:c.2}
+\end{figure}
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.5\linewidth]{XC Dinner/FigC.3.png}
+ % FigC.3.png: 0x0 px, 0dpi, nanxnan cm, bb=
+ \caption{“今晚吃啥”写进日志}
+ \label{fig:c.3}
+\end{figure}
+% +--------------------------+
+% |        Chapter D         |
+% +--------------------------+
+\chapter{闪闪红星应用程序}
+注意项目还包含附录 A 中的 mycalc.h 和 mycalc.cpp 文件。
+\lstinputlisting[language=,caption={Star/CMakeLists.txt}]{XD Star/CMakeLists.txt}
+\lstinputlisting[caption={Star/widget.h}]{XD Star/widget.h}
+\lstinputlisting[caption={Star/widget.cpp}]{XD Star/widget.cpp}
+\lstinputlisting[caption={Star/main.cpp}]{XD Star/main.cpp}
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.4\linewidth]{XD Star/FigD.1.png}
+ % FigD.1.png: 0x0 px, 0dpi, nanxnan cm, bb=
+ \caption{“闪闪红星”起始界面}
+ \label{fig:d.1}
+\end{figure}
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.4\linewidth]{XD Star/FigD.2.png}
+ % FigD.2.png: 0x0 px, 0dpi, nanxnan cm, bb=
+ \caption{“闪闪红星”绘制过后}
+ \label{fig:d.2}
+\end{figure}
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.4\linewidth]{XD Star/FigD.3.png}
+ % FigD.3.png: 0x0 px, 0dpi, nanxnan cm, bb=
+ \caption{“闪闪红星”保存过后}
+ \label{fig:d.3}
+\end{figure}
+\end{document}
