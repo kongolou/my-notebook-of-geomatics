@@ -1,7 +1,8 @@
 # Principles of Algorithms in Surveying and Mapping
 
 这里是《测绘算法原理》一书的初稿。  
-最后一次编辑日期：2023-10-10
+发布日期：2023-08-07
+最后一次修改日期：2024-01-21
 
 ## 目录
 
