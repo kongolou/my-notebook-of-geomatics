@@ -37,6 +37,11 @@ double mycalc::calc_alpha(const double &x1, const double &y1, const double &x2,
   return res;
 }
 
+double mycalc::calc_alpha2(const double &x1, const double &y1, const double &x2,
+                           const double &y2) noexcept {
+  return mod(atan2(y2 - y1, x2 - x1), 2 * M_PI);
+}
+
 double mycalc::calc_dist(const double &x1, const double &y1, const double &x2,
                          const double &y2) noexcept {
   return hypot(x2 - x1, y2 - y1);

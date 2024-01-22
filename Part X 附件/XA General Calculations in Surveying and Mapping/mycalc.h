@@ -8,6 +8,8 @@ double calc_alpha(const double &alpha, const double &beta,
                   const bool &is_left = true) noexcept;
 double calc_alpha(const double &x1, const double &y1, const double &x2,
                   const double &y2) noexcept;
+double calc_alpha2(const double &x1, const double &y1, const double &x2,
+                   const double &y2) noexcept;
 double calc_dist(const double &x1, const double &y1, const double &x2,
                  const double &y2) noexcept;
 double calc_x(const double &x0, const double &dist,
