@@ -65,6 +65,7 @@ connect(ui->pushButton_choose, SIGNAL(clicked(bool)), this, SLOT(get_lucky()));
 ## 访问文件
 
 继续编辑源文件 `mainwindow.cpp` ，我们来实现程序的基本功能之一——读取文件。
+
 提到读取文件，也许你会首先想到 `<fstream>` ，但是 Qt 中存在更好的替代 `<QFile>` 。
 
 ```c++
