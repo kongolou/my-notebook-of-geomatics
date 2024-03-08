@@ -19,7 +19,7 @@ $$
 忽略高阶项 $\mathbf{R}_n$ 后，带入函数模型得到：
 
 $$
-\frac{\partial{\mathbf{F}}}{\partial{\mathbf{L}}}(\mathbf{(L)})\mathbf{dL}+\frac{\partial{\mathbf{F}}}{\partial{\mathbf{X}}}(\mathbf{(X)})\mathbf{dX}+\mathbf{F}(\mathbf{(L)},\ \mathbf{(X)})=\mathbf{0}
+\frac{\partial{\mathbf{F}}}{\partial{\mathbf{L}}}(\mathbf{(L)})(\mathbf{L}-\mathbf{(L)})+\frac{\partial{\mathbf{F}}}{\partial{\mathbf{X}}}(\mathbf{(X)})(\mathbf{X}-\mathbf{(X)})+\mathbf{F}(\mathbf{(L)},\ \mathbf{(X)})=\mathbf{0}
 $$
 
 这就是我们要求解的方程组，为简化表述，我们将上面的方程写做：
@@ -162,12 +162,12 @@ $$
 
 2. 必要性证明
 
-当存在 $\mathbf{L}=\mathbf{L}(\mathbf{X})$ 时，设 $\mathbf{Y}(\mathbf{L},\ \mathbf{X})=\mathbf{L}-\mathbf{L}(\mathbf{X})$ ，将其在 $(\mathbf{(L)},\ \mathbf{(X)})$ 处泰勒展开，
+当存在 $\mathbf{L}=\mathbf{L}(\mathbf{X})$ 时，设 $\mathbf{Y}(\mathbf{L},\ \mathbf{X})=\mathbf{L}-\mathbf{L}(\mathbf{X})$ ，将其在 $(\mathbf{(L)},\ \mathbf{(X)})$ 处泰勒展开，忽略高阶项有，
 
 $$
 \begin{aligned}
   \frac{\partial{\mathbf{Y}}}{\partial{\mathbf{L}}}(\mathbf{(L)})(\mathbf{L}-\mathbf{(L)})+\frac{\partial{\mathbf{Y}}}{\partial{\mathbf{X}}}(\mathbf{(X)})(\mathbf{X}-\mathbf{(X)})+\mathbf{Y}(\mathbf{(L)},\ \mathbf{(X)}) &= \mathbf{0} \\
-  \mathbf{dL}-\frac{\partial{\mathbf{L}}}{\partial{\mathbf{X}}}(\mathbf{(X)})\mathbf{dX}+\mathbf{(L)}-\mathbf{L}(\mathbf{(X)}) &= \mathbf{0} \\
+  (\mathbf{L}-\mathbf{(L)})-\frac{\partial{\mathbf{L}}}{\partial{\mathbf{X}}}(\mathbf{(X)})(\mathbf{X}-\mathbf{(X)})+\mathbf{(L)}-\mathbf{L}(\mathbf{(X)}) &= \mathbf{0} \\
   \mathbf{v}-\mathbf{J_{L_X}}\mathbf{x}+\mathbf{y} &= \mathbf{0}
 \end{aligned}
 $$

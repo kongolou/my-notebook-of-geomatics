@@ -62,36 +62,29 @@ $$
 递归法求行列式用代码描述如下。
 
 ```c++
-// 矩阵类
-class Matrix {
-  int n;  // 矩阵维数
-  double **matrix;
-  ...
-};
 // 求余子阵
 Matrix Matrix::Submatrix(int x, int y) {
-  Matrix submatrix(n - 1);  // 构造 n - 1 维矩阵
-  for (int i = 0; i < submatrix.n; ++i)
-    for (int j = 0; j < submatrix.n; ++j)
-      submatrix.matrix[i][j] =
-        matrix[(i < x) ? i : (i + 1)][(j < y) ? j : (j + 1)];
-  return submatrix;
+  Matrix S(this->n - 1);  // 构造 n - 1 维矩阵
+  for (int i = 0; i < S.n; ++i)
+    for (int j = 0; j < S.n; ++j)
+      S.at(i, j) = this->at((i < x) ? i : (i + 1), (j < y) ? j : (j + 1));
+  return S;
 }
 // 递归法求行列式
 double Matrix::Determinant() {
-  double determinant = 0.0;
+  double result = 0.0;
   // 沿第一行展开
-  for (int j = 0; j < n; ++j) 
-    determinant +=
-      ((j % 2 == 0) ? 1 : -1) * matrix[0][j] * Determinant(Submatrix(0, j));
-  return determinant;
+  for (int j = 0; j < this->n; ++j) 
+    result += ((j % 2 == 0) ? 1 : -1) * this->at(0, j) 
+        * Determinant(Submatrix(0, j));
+  return result;
 }
 // 递归法求行列式（重载）
-double Matrix::Determinant(Matrix submatrix) {
-  if (submatrix.n == 1)
-    return submatrix.matrix[0][0];
+double Matrix::Determinant(Matrix S) {
+  if (S.n == 1)
+    return S.at(0, 0);
   else
-    return submatrix.Determinant();
+    return S.Determinant();
 }
 ```
 
@@ -135,14 +128,14 @@ $$
 
 为了确定一组解，可以取 $\mathbf{L}_n$ 阵对角线元素为 $1$ 。
 
-将 $\mathbf{L}_n$ 阵其余非零元素与 $\mathbf{U}_n$ 阵的非零元素拼接成 $\mathbf{B}_n$ 阵，即
+将 $\mathbf{L}_n$ 阵除主对角线外的其余非零元素与 $\mathbf{U}_n$ 阵的非零元素拼接成 $\mathbf{B}_n$ 阵，即
 
 $$
 b_{ij} =
 \left\lbrace
 \begin{aligned}
-  u_{ij}, &\quad i < j \\
-  l_{ij}, &\quad i \ge j
+  u_{ij}, &\quad i \le j \\
+  l_{ij}, &\quad i \gt j
 \end{aligned}
 \right.
 $$
@@ -170,22 +163,23 @@ $$
 ```c++
 // 伪 LU 分解法求行列式
 double Matrix::Determinant() {
-  double determinant = 1.0;
-  Matrix helper(n);
-  helper.MakeItIdentity();
-  for (int i = 0; i < n; ++i) {
-    for (int j = 0; j < n; ++j) {
-      if (fabs(helper[j][j]) < 1e-15)
+  double result = 1.0;
+  Matrix B(n);
+  // 将矩阵 B 初始化为单位阵
+  MakeItIdentity(B);
+  for (int i = 0; i < B.n; ++i) {
+    for (int j = 0; j < B.n; ++j) {
+      if (fabs(B.at(j, j)) < 1e-15)
         return 0.0;
       double temp = 0.0;
-      for (int k = 0; k < std::min(i, j); ++k)
-        temp += helper[i][k] * helper[k][j];
-      helper[i][j] = (matrix[i][j] - temp) / helper[j][j];
+      for (int k = 0; k < min(i, j); ++k)
+        temp += B.at(i, k) * B.at(k, j);
+      B.at(i, j) = (this->at(i, j) - temp) / B.at(j, j);
       if (i == j)
-        determinant *= helper[i][j];
+        result *= B.at(i, j);
     }
   }
-  return determinant;
+  return result;
 }
 ```
 
@@ -196,12 +190,12 @@ double Matrix::Determinant() {
 ```c++
 // 求伴随矩阵
 Matrix Matrix::AdjointMatrix() {
-  Matrix adjointMatrix(n);
+  Matrix A(n);
   for (int i = 0; i < n; ++i)
     for (int j = 0; j < n; ++j)
-      adjointMatrix[j][i] = 
+      A.at(j, i) = 
         (((i + j) % 2 == 0) ? 1 : -1) * Submatrix(i, j).Determinent();
-  return adjointMatrix;
+  return A;
 }
 // 伴随矩阵法求逆
 Matrix Matrix::Inverse() {

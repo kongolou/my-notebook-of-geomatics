@@ -47,7 +47,7 @@ $$
 \left\lbrace
 \begin{aligned}
   \sigma_{x_k}^2 &= \sigma_{x_0}^2+\sum_{j=0}^{k-1}\sigma_{S_j}^2\cos^2\alpha_j+\sigma_{\alpha_0}^2\textrm{proj}(\vec{r}_{OK},\vec{y})^2+\sum_{i=1}^{k-1}\sigma_{\beta_i}^2(1-\frac{1}{k})^2\textrm{proj}(\vec{r}_{IK},\vec{y})^2 \\
-  \sigma_{x_k}^2 &= \sigma_{x_0}^2+\sum_{j=0}^{k-1}\sigma_{S_j}^2\cos^2\alpha_j+\sigma_{\alpha_0}^2\textrm{proj}(\vec{r}_{OK},\vec{y})^2+\sum_{i=1}^{k-1}\sigma_{\beta_i}^2(1-\frac{1}{k})^2\textrm{proj}(\vec{r}_{IK},\vec{y})^2
+  \sigma_{y_k}^2 &= \sigma_{y_0}^2+\sum_{j=0}^{k-1}\sigma_{S_j}^2\sin^2\alpha_j+\sigma_{\alpha_0}^2\textrm{proj}(\vec{r}_{OK},\vec{x})^2+\sum_{i=1}^{k-1}\sigma_{\beta_i}^2(1-\frac{1}{k})^2\textrm{proj}(\vec{r}_{IK},\vec{x})^2
 \end{aligned}
 \right.
 $$

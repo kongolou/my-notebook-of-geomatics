@@ -25,7 +25,7 @@ y &= \sum_{k=0}^{\infty}\frac{(-1)^{k}l^{2k+1}}{(2k+1)!}f^{2k+1}(q_0)
 \right.
 $$
 
-当 $l_0=0$ 时， $y_0=0$ 且 $x_0=f(q_0)=\overset{\frown}{S_0}$ ，所以 $f^{1}(q_0)=\dfrac{d\overset{\frown}{S_0}}{dq_0}=r$ 。
+当 $l_0=0$ 时， $y_0=0$ 且 $x_0=f(q_0)=\overset{\frown}{S_0}$ ，所以 $f^{1}(q_0)=\dfrac{\overset{\frown}{S_0}}{dq_0}=r$ 。
 
 ## 高斯投影坐标正算数值公式
 
