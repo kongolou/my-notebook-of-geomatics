@@ -1,8 +1,8 @@
-# Principles of Algorithms in Surveying and Mapping
+# My Notebook of Geomatics
 
-这里是《测绘算法原理》一书的初稿。  
-发布日期：2023-08-07
-最后一次修改日期：2024-03-08
+这里是《我的测绘手记》一书的初稿。  
+发布日期：2023-08-07@gitlab.com/kongolou/principles-of-algorithms-in-surveying-and-mapping
+最后一次修改日期：2026-01-17@github.com/kongolou/my-notebook-of-geomatics
 
 ## 目录
 
