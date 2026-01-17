@@ -1,8 +1,8 @@
 # My Notebook of Geomatics
 
 这里是《我的测绘手记》一书的初稿。  
-发布日期：2023-08-07@gitlab.com/kongolou/principles-of-algorithms-in-surveying-and-mapping
-最后一次修改日期：2026-01-17@github.com/kongolou/my-notebook-of-geomatics
+发布日期：2023-08-07 at gitlab.com/kongolou/principles-of-algorithms-in-surveying-and-mapping
+最后一次修改日期：2026-01-17 at github.com/kongolou/my-notebook-of-geomatics
 
 ## 目录
 
